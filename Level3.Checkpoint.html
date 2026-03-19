@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 3 Lesson</title>
+<style>
+:root{--bg:#f5efe6;--card:#fffaf3;--accent:#c8a97e;--accent-2:#e8dccb;--text:#5c4b3b}
+body{font-family:Arial, sans-serif;background:var(--bg);margin:0;padding:20px;color:var(--text)}
+.container{max-width:950px;margin:auto}
+.card{background:var(--card);padding:20px;margin-bottom:20px;border-radius:16px;box-shadow:0 6px 14px rgba(0,0,0,0.06)}
+h1,h2{margin:0 0 10px}
+button{background:var(--accent);border:none;padding:10px 14px;border-radius:10px;cursor:pointer}
+.progress{height:18px;background:#e0d6c7;border-radius:10px;overflow:hidden;margin-bottom:20px}
+.progress-bar{height:100%;width:0%;background:var(--accent);transition:width .4s}
+.word{display:inline-block;padding:8px 10px;margin:6px;background:var(--accent-2);border-radius:10px;cursor:pointer}
+.dropzone{min-height:42px;padding:10px;border:2px dashed var(--accent);border-radius:12px}
+input[type=text]{padding:8px;border-radius:8px;border:1px solid #ccc}
+.feedback{margin-top:6px;font-size:14px}
+.correct{color:#2e7d32}
+.wrong{color:#b23b3b}
+.timer{font-size:14px;opacity:.8}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.cell{width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#efe5d6;border-radius:6px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Level 3 Daily English</h1>
+<p><strong>Ali Osman Güngör</strong></p>
+<p>🤎 Made with love by Teacher Benny</p>
+<div class="timer" id="timer">Time: 0s</div>
+<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+<div class="card">
+<h2>Grammar</h2>
+<p><strong>Have to</strong> = necessity (zorunluluk)</p>
+<p><strong>He/She/It → +s</strong></p>
+<p><strong>Do/Does</strong> for questions</p>
+</div>
+
+<!-- Multiple Choice -->
+<div class="card">
+<h2>Multiple Choice</h2>
+<div id="mcq"></div>
+</div>
+
+<!-- True False -->
+<div class="card">
+<h2>True / False</h2>
+<div id="tf"></div>
+</div>
+
+<!-- Fill -->
+<div class="card">
+<h2>Fill in the Blank</h2>
+<p>Complete using correct verb form</p>
+<p><small>He/She/It → +s | have → has</small></p>
+<div id="fill"></div>
+</div>
+
+<!-- Drag -->
+<div class="card">
+<h2>Drag & Drop</h2>
+<div id="drag"></div>
+</div>
+
+<!-- Writing -->
+<div class="card">
+<h2>Writing Builder</h2>
+<div id="writing"></div>
+</div>
+
+<!-- Word Search -->
+<div class="card">
+<h2>Word Search</h2>
+<div class="grid" id="grid"></div>
+<p>Find: work, plan, cost</p>
+</div>
+
+<!-- Game -->
+<div class="card">
+<h2>Quick Game</h2>
+<p id="gameSentence"></p>
+<button onclick="checkGame(true)">Correct</button>
+<button onclick="checkGame(false)">Wrong</button>
+<p id="gameFeedback"></p>
+</div>
+
+<button onclick="finish()">Finish</button>
+<p id="score"></p>
+
+</div>
+
+<script>
+let progress=0,score=0,time=0;
+setInterval(()=>{time++;document.getElementById('timer').innerText='Time: '+time+'s'},1000);
+function updateProgress(){progress+=2;document.getElementById('progressBar').style.width=progress+'%'}
+
+// MCQ
+const mcqData=[['She ___ to work','go','goes','goes']];
+mcqData.forEach((q,i)=>{
+ let div=document.createElement('div');
+ div.innerHTML=`<p>${i+1}. ${q[0]}</p>
+ <input type='radio' name='mc${i}' onclick="checkMC(${i},false)"> ${q[1]}
+ <input type='radio' name='mc${i}' onclick="checkMC(${i},true)"> ${q[2]}`;
+ document.getElementById('mcq').appendChild(div);
+});
+function checkMC(i,correct){if(correct){score++;updateProgress();}}
+
+// True False
+const tfData=[['The kitchen is big',false]];
+tfData.forEach((q,i)=>{
+ let div=document.createElement('div');
+ div.innerHTML=`<p>${q[0]}</p>
+ <button onclick="checkTF(${i},true)">True</button>
+ <button onclick="checkTF(${i},false)">False</button>`;
+ document.getElementById('tf').appendChild(div);
+});
+function checkTF(i,ans){if(ans===tfData[i][1]){score++;updateProgress();}}
+
+// Fill
+const fillData=[['She (work)','works']];
+fillData.forEach((q,i)=>{
+ let div=document.createElement('div');
+ div.innerHTML=`<p>${q[0]}</p>
+ <input id='f${i}'><button onclick="checkFill(${i})">Check</button>
+ <p id='fr${i}'></p>`;
+ document.getElementById('fill').appendChild(div);
+});
+function checkFill(i){
+ let val=document.getElementById('f'+i).value;
+ if(val===fillData[i][1]){document.getElementById('fr'+i).innerHTML='✔';score++;updateProgress();}
+ else{document.getElementById('fr'+i).innerHTML='✖'}
+}
+
+// Drag
+const dragWords=['She','has','a','meeting'];
+let dragDiv=document.getElementById('drag');
+dragWords.forEach(w=>{
+ let span=document.createElement('span');
+ span.className='word';span.innerText=w;
+ span.onclick=()=>dropzone.innerText+=w+' ';
+ dragDiv.appendChild(span);
+});
+let dropzone=document.createElement('div');
+dropzone.className='dropzone';dragDiv.appendChild(dropzone);
+
+// Writing
+const wb=['I','have','to','study'];
+let wdiv=document.getElementById('writing');
+wb.forEach(w=>{
+ let span=document.createElement('span');span.className='word';span.innerText=w;
+ span.onclick=()=>input.value+=w+' ';
+ wdiv.appendChild(span);
+});
+let input=document.createElement('input');wdiv.appendChild(input);
+
+// Word Search simple
+let letters='WORKPLANCO';
+for(let i=0;i<100;i++){
+ let d=document.createElement('div');d.className='cell';
+ d.innerText=letters[Math.floor(Math.random()*letters.length)];
+ document.getElementById('grid').appendChild(d);
+}
+
+// Game
+let gameSent='She have to go to work';
+document.getElementById('gameSentence').innerText=gameSent;
+function checkGame(ans){
+ if(!ans){score++;document.getElementById('gameFeedback').innerText='Correct!';updateProgress();}
+ else{document.getElementById('gameFeedback').innerText='Try again'}
+}
+
+function finish(){
+ document.getElementById('score').innerHTML='Score: '+score;
+}
+</script>
+
+</body>
+</html>
+<!DOCTYPE HTML>
+
+<html>
+
+<head>
+  <title>Untitled</title>
+</head>
+
+<body>
+
+</body>
+
+</html>
